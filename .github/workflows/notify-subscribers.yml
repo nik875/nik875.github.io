@@ -1,5 +1,8 @@
 name: Notify Subscribers on New Post
 
+# Only *added* post files are considered, so editing or reformatting a live post
+# never re-notifies. `notified` in the encrypted db backs that up across manual
+# re-runs. Sending is paced and batched; the schedule resumes an unfinished run.
 on:
   push:
     branches: [main]
@@ -8,42 +11,65 @@ on:
       post_path:
         description: 'Path to post file (e.g. content/posts/2026-05-01-SPAR.md)'
         required: true
+  schedule:
+    - cron: '*/15 * * * *'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: list-db
+  cancel-in-progress: false
 
 jobs:
-  check:
+  notify:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 2
-
-      - name: Detect new posts
-        id: new_posts
-        run: |
-          if [ -n "${{ inputs.post_path }}" ]; then
-            NEW_FILES="${{ inputs.post_path }}"
-          else
-            NEW_FILES=$(git diff --name-only --diff-filter=A HEAD~1 HEAD | grep '^content/posts/.*\.md$' || true)
-          fi
-          echo "files<<EOF" >> $GITHUB_OUTPUT
-          echo "$NEW_FILES" >> $GITHUB_OUTPUT
-          echo "EOF" >> $GITHUB_OUTPUT
+          fetch-depth: 0
 
       - uses: actions/setup-node@v4
-        if: steps.new_posts.outputs.files != ''
         with:
-          node-version: '20'
+          node-version: '22'
 
-      - name: Install dependencies
-        if: steps.new_posts.outputs.files != ''
-        run: npm install gray-matter nodemailer
+      - name: Install mail deps
+        run: npm install --no-save --no-audit --no-fund nodemailer gray-matter
 
-      - name: Send author notification
-        if: steps.new_posts.outputs.files != ''
-        run: node scripts/check-new-posts.js
+      - name: Attach db branch
+        run: |
+          git fetch origin list:list
+          git worktree add "$RUNNER_TEMP/db" list
+
+      - name: Detect newly added posts
         env:
-          NEW_POST_FILES: ${{ steps.new_posts.outputs.files }}
-          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
-          DB_SECRET_KEY: ${{ secrets.DB_SECRET_KEY }}
+          EVENT: ${{ github.event_name }}
+          POST_PATH: ${{ inputs.post_path }}
+        run: |
+          if [ -n "$POST_PATH" ]; then
+            echo "NEW_POST_FILES=$POST_PATH" >> "$GITHUB_ENV"
+          elif [ "$EVENT" = "push" ]; then
+            files=$(git diff --name-only --diff-filter=A HEAD~1 HEAD | grep '^content/posts/.*\.md$' || true)
+            {
+              echo "NEW_POST_FILES<<EOF"
+              echo "$files"
+              echo "EOF"
+            } >> "$GITHUB_ENV"
+            echo "new post files: ${files:-none}"
+          else
+            echo "NEW_POST_FILES=" >> "$GITHUB_ENV"
+          fi
+
+      - name: Send to confirmed subscribers
+        env:
+          LIST_DB_KEY: ${{ secrets.LIST_DB_KEY }}
           SMTP_USER: ${{ secrets.SMTP_USER }}
           SMTP_TOKEN: ${{ secrets.SMTP_TOKEN }}
+          LIST_DB_PATH: ${{ runner.temp }}/db/data/list.enc
+          STATUS_DIR: ${{ runner.temp }}/db/status
+        run: node scripts/notify.js
+
+      - name: Commit db
+        working-directory: ${{ runner.temp }}/db
+        run: bash "$GITHUB_WORKSPACE/scripts/commit-db.sh" "list: send progress"

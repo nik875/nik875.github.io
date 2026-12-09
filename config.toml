@@ -25,5 +25,7 @@ taxonomy = ["HTML", "RSS"]
 author = "Nikhil Kalidasu"
 description = "My personal website"
 github_repo = "nik875/nik875.github.io"
-supabase_url = "https://hoirztfcqwwbuysteeeo.supabase.co"
-supabase_publishable_key = "sb_publishable_pR2rrr5U61QB8ulRmg4Trg_mfec0hSk"
+list_branch = "list"
+# Fine-grained PAT, Actions: write on this repo only. Public by design: it can
+# fire workflows and nothing else.
+dispatch_token = "REPLACE_WITH_FINE_GRAINED_PAT"
