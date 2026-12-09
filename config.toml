@@ -26,6 +26,8 @@ author = "Nikhil Kalidasu"
 description = "My personal website"
 github_repo = "nik875/nik875.github.io"
 list_branch = "list"
+# Workflows live on main; inputs are dispatched there, the db is read from `list`.
+dispatch_ref = "main"
 # Fine-grained PAT, Actions: write on this repo only. Public by design: it can
 # fire workflows and nothing else.
 dispatch_token = "REPLACE_WITH_FINE_GRAINED_PAT"

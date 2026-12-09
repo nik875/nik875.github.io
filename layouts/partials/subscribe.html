@@ -223,22 +223,26 @@
 <script>
   const LIST_REPO = {{ .Site.Params.github_repo | jsonify | safeJS }};
   const LIST_BRANCH = {{ .Site.Params.list_branch | jsonify | safeJS }};
+  const DISPATCH_REF = {{ .Site.Params.dispatch_ref | jsonify | safeJS }};
   const DISPATCH_TOKEN = {{ .Site.Params.dispatch_token | jsonify | safeJS }};
 
-  // The site is static, so writes go through a repository_dispatch: the token
-  // can only fire events on this one repo, and the list itself stays encrypted
-  // in the repo rather than exposed in a public bucket.
-  async function dispatchList(eventType, payload) {
-    const response = await fetch(`https://api.github.com/repos/${LIST_REPO}/dispatches`, {
-      method: 'POST',
-      headers: {
-        'Accept': 'application/vnd.github+json',
-        'Authorization': `Bearer ${DISPATCH_TOKEN}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({ event_type: eventType, client_payload: payload }),
-    });
-    return response.status === 204;
+  // The site is static, so writes go through a workflow_dispatch: that endpoint
+  // needs only Actions: write, so the public token cannot push code. The list
+  // itself stays encrypted in the repo rather than exposed in a public bucket.
+  async function dispatchList(workflow, inputs) {
+    const response = await fetch(
+      `https://api.github.com/repos/${LIST_REPO}/actions/workflows/${workflow}/dispatches`,
+      {
+        method: 'POST',
+        headers: {
+          'Accept': 'application/vnd.github+json',
+          'Authorization': `Bearer ${DISPATCH_TOKEN}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ ref: DISPATCH_REF, inputs }),
+      }
+    );
+    return response.ok;
   }
 
   // --- RSS modal ---
@@ -319,7 +323,7 @@
     emailError.classList.remove('active');
 
     try {
-      const ok = await dispatchList('subscribe', { email, website });
+      const ok = await dispatchList('list-subscribe.yml', { email, website });
 
       if (ok) {
         emailFormView.style.display = 'none';

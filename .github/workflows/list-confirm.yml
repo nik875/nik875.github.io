@@ -1,8 +1,10 @@
 name: List — confirm
 
 on:
-  repository_dispatch:
-    types: [confirm]
+  workflow_dispatch:
+    inputs:
+      token:
+        required: true
 
 permissions:
   contents: write
@@ -34,9 +36,9 @@ jobs:
           LIST_DB_KEY: ${{ secrets.LIST_DB_KEY }}
           LIST_DB_PATH: ${{ runner.temp }}/db/data/list.enc
           STATUS_DIR: ${{ runner.temp }}/db/status
-          TOKEN: ${{ github.event.client_payload.token }}
+          TOKEN: ${{ inputs.token }}
         run: node scripts/confirm.js
 
       - name: Commit db
         working-directory: ${{ runner.temp }}/db
-        run: bash "$GITHUB_WORKSPACE/scripts/commit-db.sh" "list: confirm"
+        run: 'bash "$GITHUB_WORKSPACE/scripts/commit-db.sh" "list: confirm"'

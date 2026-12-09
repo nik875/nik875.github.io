@@ -1,10 +1,15 @@
 name: List — subscribe
 
-# Fired by the public form via repository_dispatch. The address lands in the
+# Fired by the public form via workflow_dispatch. The address lands in the
 # encrypted db on the `list` branch; nothing about the list is public.
 on:
-  repository_dispatch:
-    types: [subscribe]
+  workflow_dispatch:
+    inputs:
+      email:
+        required: true
+      website:
+        required: false
+        default: ''
 
 permissions:
   contents: write
@@ -42,10 +47,10 @@ jobs:
           SMTP_TOKEN: ${{ secrets.SMTP_TOKEN }}
           LIST_DB_PATH: ${{ runner.temp }}/db/data/list.enc
           STATUS_DIR: ${{ runner.temp }}/db/status
-          EMAIL: ${{ github.event.client_payload.email }}
-          WEBSITE: ${{ github.event.client_payload.website }}
+          EMAIL: ${{ inputs.email }}
+          WEBSITE: ${{ inputs.website }}
         run: node scripts/subscribe.js
 
       - name: Commit db
         working-directory: ${{ runner.temp }}/db
-        run: bash "$GITHUB_WORKSPACE/scripts/commit-db.sh" "list: subscribe"
+        run: 'bash "$GITHUB_WORKSPACE/scripts/commit-db.sh" "list: subscribe"'

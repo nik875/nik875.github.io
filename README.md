@@ -10,9 +10,10 @@ no server.
 - `list` branch: `data/list.enc` is the subscriber database, one AES-256-GCM
   blob. The key is the `LIST_DB_KEY` repository secret; without it the file is
   opaque. `status/` holds short-lived per-token result files the pages poll.
-- `layouts/partials/subscribe.html` fires a `repository_dispatch` with a
-  fine-grained PAT (Actions write, this repo only) held in
-  `[params] dispatch_token`. Subscribe → confirmation email → `/confirm/`.
+- `layouts/partials/subscribe.html` dispatches a workflow with a fine-grained
+  PAT (Actions write, this repo only) held in `[params] dispatch_token`. Nothing
+  else is granted, so a leaked token can fire runs but not push code.
+  Subscribe → confirmation email → `/confirm/`.
 - `scripts/notify.js` runs on pushes that *add* a post and mails confirmed
   subscribers through Proton SMTP, paced and resumable; `notified` in the db
   prevents re-sends on edits.

@@ -72,4 +72,4 @@ jobs:
 
       - name: Commit db
         working-directory: ${{ runner.temp }}/db
-        run: bash "$GITHUB_WORKSPACE/scripts/commit-db.sh" "list: send progress"
+        run: 'bash "$GITHUB_WORKSPACE/scripts/commit-db.sh" "list: send progress"'

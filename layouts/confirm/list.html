@@ -43,6 +43,7 @@
 <script>
   const LIST_REPO = {{ .Site.Params.github_repo | jsonify | safeJS }};
   const LIST_BRANCH = {{ .Site.Params.list_branch | jsonify | safeJS }};
+  const DISPATCH_REF = {{ .Site.Params.dispatch_ref | jsonify | safeJS }};
   const DISPATCH_TOKEN = {{ .Site.Params.dispatch_token | jsonify | safeJS }};
 
   const STATUS_BASE = `https://raw.githubusercontent.com/${LIST_REPO}/${LIST_BRANCH}/status`;
@@ -56,17 +57,20 @@
     }
 
     try {
-      const response = await fetch(`https://api.github.com/repos/${LIST_REPO}/dispatches`, {
-        method: 'POST',
-        headers: {
-          'Accept': 'application/vnd.github+json',
-          'Authorization': `Bearer ${DISPATCH_TOKEN}`,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ event_type: 'confirm', client_payload: { token } }),
-      });
+      const response = await fetch(
+        `https://api.github.com/repos/${LIST_REPO}/actions/workflows/list-confirm.yml/dispatches`,
+        {
+          method: 'POST',
+          headers: {
+            'Accept': 'application/vnd.github+json',
+            'Authorization': `Bearer ${DISPATCH_TOKEN}`,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({ ref: DISPATCH_REF, inputs: { token } }),
+        }
+      );
 
-      if (response.status !== 204) {
+      if (!response.ok) {
         showState('error');
         return;
       }

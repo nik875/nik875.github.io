@@ -4,6 +4,9 @@
 - The subscriber database **never** goes on `main`: it lives encrypted
   (`data/list.enc`) on the `list` branch, keyed by the `LIST_DB_KEY` secret.
   Never commit a decrypted copy.
+- Dispatch is `workflow_dispatch` (Actions: write only) against the workflow
+  files on `main`; the db branch is `list`. Do not move to `repository_dispatch`
+  without accepting a Contents: write token.
 - `scripts/lib/db.js` is the only reader/writer of that file. Writes go through
   `scripts/commit-db.sh`, which rebases and retries; all four list workflows
   share `concurrency: group: list-db` because the blob cannot merge.
