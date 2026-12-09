@@ -1,0 +1,44 @@
+name: List — unsubscribe
+
+on:
+  workflow_dispatch:
+    inputs:
+      token:
+        required: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: list-db
+  cancel-in-progress: false
+
+jobs:
+  unsubscribe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Attach db branch
+        run: |
+          git fetch origin list:list
+          git worktree add "$RUNNER_TEMP/db" list
+
+      - name: Remove subscriber
+        env:
+          LIST_DB_KEY: ${{ secrets.LIST_DB_KEY }}
+          LIST_DB_PATH: ${{ runner.temp }}/db/data/list.enc
+          STATUS_DIR: ${{ runner.temp }}/db/status
+          TOKEN: ${{ inputs.token }}
+        run: node scripts/unsubscribe.js
+
+      - name: Commit db
+        working-directory: ${{ runner.temp }}/db
+        run: 'bash "$GITHUB_WORKSPACE/scripts/commit-db.sh" "list: unsubscribe"'
