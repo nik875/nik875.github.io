@@ -24,3 +24,5 @@ Until an embodied AI can tackle these problems, humans will still hold the capit
 **That is the person I want to be.** My experiences across academic disciplines and private industries serve one core purpose: becoming as effective at organizing humans as possible. I've spent the past decade learning how scientists, engineers, executives, and 9-to-5 employees think. Over the next one, I intend to bring them together to build something that changes the world.
 
 If that's a vision you want to be part of, I'd love to get in touch. Connect with me on LinkedIn: [https://www.linkedin.com/in/nikhil-kalidasu/](https://www.linkedin.com/in/nikhil-kalidasu/). Email me at [nikhil@kalidasu.com](mailto:nikhil@kalidasu.com) or schedule a call on my [calendar](https://cal.com/nikhil-kalidasu). You can find my resumé [here](/files/Resume.pdf).
+
+See my Sequoia PGP key [here](/files/nikhil.pub.asc) for post-quantum encrypted messaging and signature verification.
