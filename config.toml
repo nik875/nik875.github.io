@@ -30,4 +30,4 @@ list_branch = "list"
 dispatch_ref = "main"
 # Fine-grained PAT, Actions: write on this repo only. Public by design: it can
 # fire workflows and nothing else.
-dispatch_token = "REPLACE_WITH_FINE_GRAINED_PAT"
+dispatch_token = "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"
