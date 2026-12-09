@@ -224,7 +224,7 @@
   const LIST_REPO = {{ .Site.Params.github_repo | jsonify | safeJS }};
   const LIST_BRANCH = {{ .Site.Params.list_branch | jsonify | safeJS }};
   const DISPATCH_REF = {{ .Site.Params.dispatch_ref | jsonify | safeJS }};
-  const DISPATCH_TOKEN = {{ .Site.Params.dispatch_token | jsonify | safeJS }};
+  const DISPATCH_TOKEN = {{ getenv "DISPATCH_TOKEN" | jsonify | safeJS }};
 
   // The site is static, so writes go through a workflow_dispatch: that endpoint
   // needs only Actions: write, so the public token cannot push code. The list

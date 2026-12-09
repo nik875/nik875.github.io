@@ -2,6 +2,11 @@ baseURL = "https://nik875.github.io/"
 title = "CrossCurrents"
 languageCode = "en-us"
 
+# Hugo exposes only whitelisted env vars to templates (the defaults are kept).
+# The dispatch PAT is injected at build this way instead of being committed.
+[security.funcs]
+getenv = ['^HUGO_', '^CI$', '^DISPATCH_TOKEN$']
+
 # Allow raw HTML in markdown (needed for <video>, <iframe>, etc.)
 [markup.goldmark.renderer]
 unsafe = true
@@ -28,6 +33,7 @@ github_repo = "nik875/nik875.github.io"
 list_branch = "list"
 # Workflows live on main; inputs are dispatched there, the db is read from `list`.
 dispatch_ref = "main"
-# Fine-grained PAT, Actions: write on this repo only. Public by design: it can
-# fire workflows and nothing else.
-dispatch_token = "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"
+# The dispatch PAT is NOT here: it comes from the DISPATCH_TOKEN environment at
+# build time (`getenv`), so it never lands in git and cannot be revoked by push
+# protection. See workflows/hugo.yml for where the secret is injected. Local
+# builds without it still render; the form just 401s.

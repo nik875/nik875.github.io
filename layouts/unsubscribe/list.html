@@ -44,7 +44,7 @@
   const LIST_REPO = {{ .Site.Params.github_repo | jsonify | safeJS }};
   const LIST_BRANCH = {{ .Site.Params.list_branch | jsonify | safeJS }};
   const DISPATCH_REF = {{ .Site.Params.dispatch_ref | jsonify | safeJS }};
-  const DISPATCH_TOKEN = {{ .Site.Params.dispatch_token | jsonify | safeJS }};
+  const DISPATCH_TOKEN = {{ getenv "DISPATCH_TOKEN" | jsonify | safeJS }};
 
   const STATUS_BASE = `https://raw.githubusercontent.com/${LIST_REPO}/${LIST_BRANCH}/status`;
 
