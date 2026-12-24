@@ -124,7 +124,7 @@
 </div>
 
 <ul class="taxonomy-posts">
-  {{ range .Pages.ByDate.Reverse }}
+  {{ range where .Pages.ByDate.Reverse "Draft" false }}
   <li>
     <div class="taxonomy-link" data-url="{{ .RelPermalink }}">
       <div class="taxonomy-title">{{ .Title }}</div>

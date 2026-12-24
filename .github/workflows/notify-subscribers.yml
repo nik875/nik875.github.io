@@ -15,19 +15,32 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 2
+          fetch-depth: 0
 
-      - name: Detect new posts
+      - name: Detect new or newly published posts
         id: new_posts
+        env:
+          MANUAL_POST_PATH: ${{ inputs.post_path }}
+          BEFORE_SHA: ${{ github.event.before }}
         run: |
-          if [ -n "${{ inputs.post_path }}" ]; then
-            NEW_FILES="${{ inputs.post_path }}"
+          if [ -n "$MANUAL_POST_PATH" ]; then
+            NEW_FILES="$MANUAL_POST_PATH"
+            BASE_REF=""
           else
-            NEW_FILES=$(git diff --name-only --diff-filter=A HEAD~1 HEAD | grep '^content/posts/.*\.md$' || true)
+            BASE_REF="$BEFORE_SHA"
+            if [ -z "$BASE_REF" ] || ! git cat-file -e "${BASE_REF}^{commit}" 2>/dev/null; then
+              BASE_REF="$(git rev-parse HEAD~1 2>/dev/null || true)"
+            fi
+            if [ -n "$BASE_REF" ]; then
+              NEW_FILES=$(git diff --name-only --diff-filter=AM "$BASE_REF" HEAD -- 'content/posts' | grep '^content/posts/.*\.md$' || true)
+            else
+              NEW_FILES=""
+            fi
           fi
-          echo "files<<EOF" >> $GITHUB_OUTPUT
-          echo "$NEW_FILES" >> $GITHUB_OUTPUT
-          echo "EOF" >> $GITHUB_OUTPUT
+          echo "files<<EOF" >> "$GITHUB_OUTPUT"
+          echo "$NEW_FILES" >> "$GITHUB_OUTPUT"
+          echo "EOF" >> "$GITHUB_OUTPUT"
+          echo "base_ref=$BASE_REF" >> "$GITHUB_OUTPUT"
 
       - uses: actions/setup-node@v4
         if: steps.new_posts.outputs.files != ''
@@ -43,6 +56,8 @@ jobs:
         run: node scripts/check-new-posts.js
         env:
           NEW_POST_FILES: ${{ steps.new_posts.outputs.files }}
+          BASE_REF: ${{ steps.new_posts.outputs.base_ref }}
+          MANUAL_NOTIFY: ${{ inputs.post_path != '' }}
           SUPABASE_URL: ${{ vars.SUPABASE_URL }}
           DB_SECRET_KEY: ${{ secrets.DB_SECRET_KEY }}
           SMTP_USER: ${{ secrets.SMTP_USER }}

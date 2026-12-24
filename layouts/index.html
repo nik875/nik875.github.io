@@ -440,7 +440,7 @@
 <h2 class="section-title">My Best Work</h2>
 
 <div class="featured-posts">
-  {{ range (where (where .Site.RegularPages "Section" "posts") "Params.featured" true) | first 3 }}
+  {{ range (where (where (where .Site.RegularPages "Section" "posts") "Draft" false) "Params.featured" true) | first 3 }}
   <div class="featured-post" data-url="{{ .RelPermalink }}">
     <h3>{{ .Title }}</h3>
     <div class="meta">{{ .Date.Format "January 2, 2006" }}</div>
@@ -557,7 +557,7 @@
 <h2 class="section-title">Latest</h2>
 
 <ul class="latest-posts">
-  {{ range (where (where .Site.RegularPages "Section" "posts") "Params.featured" "!=" true) | first 3 }}
+  {{ range (where (where (where .Site.RegularPages "Section" "posts") "Draft" false) "Params.featured" "!=" true) | first 3 }}
   <li>
     <div class="article-link" data-url="{{ .RelPermalink }}">
       <div class="article-title">{{ .Title }}</div>

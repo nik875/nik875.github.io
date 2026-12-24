@@ -2,6 +2,10 @@ baseURL = "https://nik875.github.io/"
 title = "CrossCurrents"
 languageCode = "en-us"
 
+# Build draft posts so direct links render, while templates keep drafts out of
+# listings, tags, RSS feeds, and the sitemap.
+buildDrafts = true
+
 # Allow raw HTML in markdown (needed for <video>, <iframe>, etc.)
 [markup.goldmark.renderer]
 unsafe = true

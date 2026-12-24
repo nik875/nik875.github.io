@@ -1,3 +1,4 @@
+const { execFileSync } = require('child_process');
 const nodemailer = require('nodemailer');
 const matter = require('gray-matter');
 const fs = require('fs');
@@ -11,6 +12,8 @@ const AUTHOR_EMAIL = 'nikhil@kalidasu.com';
 const EDGE_FN_URL = `${SUPABASE_URL}/functions/v1/trigger-notification`;
 
 const NEW_POST_FILES = (process.env.NEW_POST_FILES || '').trim();
+const BASE_REF = (process.env.BASE_REF || '').trim();
+const MANUAL_NOTIFY = (process.env.MANUAL_NOTIFY || '').trim() === 'true';
 if (!NEW_POST_FILES) {
   console.log('No new posts found.');
   process.exit(0);
@@ -35,8 +38,8 @@ function deriveUrl(filepath, title, frontmatterSlug) {
   return `/${year}/${month}/${day}/${slug}/`;
 }
 
-function extractMetadata(filepath) {
-  const raw = fs.readFileSync(filepath, 'utf8');
+function extractMetadata(filepath, rawOverride) {
+  const raw = typeof rawOverride === 'string' ? rawOverride : fs.readFileSync(filepath, 'utf8');
   const { data, content } = matter(raw);
 
   const title = data.title || path.basename(filepath, '.md');
@@ -52,7 +55,19 @@ function extractMetadata(filepath) {
   }
 
   const url = deriveUrl(filepath, title, data.slug);
-  return url ? { title, excerpt, url } : null;
+  return url ? { title, excerpt, url, draft: data.draft === true } : null;
+}
+
+function getFileAtRef(ref, filepath) {
+  if (!ref) return null;
+  try {
+    return execFileSync('git', ['show', `${ref}:${filepath}`], {
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+    });
+  } catch {
+    return null;
+  }
 }
 
 async function storePendingNotification(post) {
@@ -122,10 +137,28 @@ async function sendAuthorEmail(post, token) {
 async function main() {
   for (const filepath of files) {
     console.log(`Processing: ${filepath}`);
+    if (!fs.existsSync(filepath)) {
+      console.warn(`  Skipping — file not found: ${filepath}`);
+      continue;
+    }
     const post = extractMetadata(filepath);
     if (!post) {
       console.warn(`  Skipping — could not derive URL from filename: ${filepath}`);
       continue;
+    }
+    if (post.draft) {
+      console.log(`  Skipping — still a draft: ${filepath}`);
+      continue;
+    }
+    if (!MANUAL_NOTIFY) {
+      const previousRaw = getFileAtRef(BASE_REF, filepath);
+      if (previousRaw !== null) {
+        const previous = extractMetadata(filepath, previousRaw);
+        if (!previous || !previous.draft) {
+          console.log(`  Skipping — already published before this push: ${filepath}`);
+          continue;
+        }
+      }
     }
     const token = await storePendingNotification(post);
     await sendAuthorEmail(post, token);
