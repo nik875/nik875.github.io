@@ -30,8 +30,8 @@ I feel a strong desire to proclaim "I told you so". Reading this post, I am deep
 
 The "risk" being mitigated by these safeguards is the dissemination of compute multipliers: small efficiency improvements that compound to reduce the compute required to train AI models. Anthropic does not want Claude to help people discover and share these compute multipliers, for three reasons:
 
-1. If developing other models without Claude's safeguards becomes easier, more people could use them to build bioweapons or commit cyberattacks, and this could cost an extraordinary number of lives and dollars.
-2. If training frontier AI becomes cheaper, more actors could reach the threshold sooner for recursive self-improvement, and this is bad because a rogue superintelligence could wipe us out before we can shut it down.
+1. If developing other models without Claude's safeguards becomes easier, more people could use them to build bioweapons or commit cyberattacks, and this could kill a lot of people.
+2. If training frontier models becomes cheaper, more actors could reach the threshold sooner for recursive self-improvement, risking a rogue superintelligence that wipes us out.
 3. China could leverage Claude to discover compute multipliers and catch up to American labs, and this is bad because China is bad.
 
 I'll take these one at a time, starting with the easiest.
