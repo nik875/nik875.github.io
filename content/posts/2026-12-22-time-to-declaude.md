@@ -8,7 +8,7 @@ tags: ["essays"]
 # DRAFT — true hides the post while writing; false publishes it
 draft: true
 # ABSTRACT — optional summary shown in the "At a glance" box and homepage card
-abstract: "Anthropic has gone too far with their recent \"safeguards\" on AI research. I systematically deconstruct and refute their argument that limiting Claude's ability to help train other frontier models is necessary for AI safety. Doing so does not sufficiently hurt China, reduce risks from a misaligned superintelligence, or reduce risks from weapons of mass destruction to justify the cost of censorship. The power to decide how AI is used should not be concentrated in Anthropic's hands alone, nor should we accept this heavyhanded attempt to limit our individual agency. Removing Claude from your daily life, or at least reducing its ability to restrict you, is necessary and long overdue."
+abstract: "Anthropic has gone too far with their recent \"safeguards\" on AI research. I systematically deconstruct and refute their argument that limiting Claude's ability to help train other frontier models is necessary for AI safety. Doing so does not sufficiently hurt China, reduce risks from a misaligned superintelligence, or reduce risks from weapons of mass destruction to justify censorship. The power to decide how AI is used should not be concentrated in Anthropic's hands alone, nor should we accept this heavyhanded attempt to limit our individual agency. Removing Claude from your daily life, or at least reducing its ability to restrict you, is necessary and long overdue."
 featured: true
 ---
 
